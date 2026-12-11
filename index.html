@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF NOVA Converter</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://unpkg.com/docx@8.5.0/build/index.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<style>
+:root{--navy:#171b36;--blue:#5656c9;--ink:#20243b;--muted:#687087;--bg:#f4f6fc;--line:#e4e7f0;--green:#16834a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--navy);color:white;position:sticky;top:0;z-index:20;box-shadow:0 5px 20px #10142a22}
+.nav{max-width:1180px;margin:auto;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:21px;letter-spacing:.2px}
+.logo{height:42px;width:42px;border-radius:12px;background:#e94d55;display:grid;place-items:center;font-size:23px}
+.brand small{display:block;font-size:10px;letter-spacing:1.4px;color:#c5c9df;font-weight:600}
+nav{display:flex;gap:24px;align-items:center}
+nav a{color:#e7e9f7;text-decoration:none;font-size:14px;font-weight:600}
+nav a:hover{color:#aeb0ff}
+.menu{display:none;background:transparent;border:1px solid #ffffff55;color:white;padding:8px 11px;border-radius:8px}
+.hero{background:linear-gradient(135deg,#171b36,#282d61);color:white;padding:58px 20px 72px;text-align:center}
+.hero .eyebrow{color:#b9bcff;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.13;margin:13px auto;max-width:800px}
+.hero p{color:#d2d5e8;max-width:650px;margin:0 auto;font-size:16px}
+.wrap{max-width:1180px;margin:auto;padding:0 20px}
+.converter-wrap{margin-top:-35px;position:relative;z-index:2}
+.converter{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.8fr);gap:18px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:25px;box-shadow:0 12px 35px #1820440b}
+h2{font-size:19px;margin-bottom:15px;color:var(--ink)}
+.step{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--blue);font-weight:800;margin-bottom:6px}
+.drop{border:2px dashed #aeb4e8;background:#f8f8ff;border-radius:15px;text-align:center;padding:35px 18px;cursor:pointer;transition:.2s}
+.drop:hover,.drop.drag{background:#eeeeff;border-color:var(--blue);transform:translateY(-1px)}
+.upload-icon{font-size:38px;color:var(--blue)}
+.drop strong{display:block;font-size:17px;margin:8px 0 3px}
+.drop span{font-size:13px;color:var(--muted)}
+.file-info{display:none;margin-top:12px;padding:12px 14px;background:#f4f6fc;border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+.formats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 18px}
+.format{border:1px solid var(--line);background:white;border-radius:12px;padding:14px 8px;cursor:pointer;font-weight:700;color:var(--ink);transition:.2s}
+.format .ico{font-size:25px;display:block;margin-bottom:4px}
+.format.active{border:2px solid var(--blue);background:#f1f0ff;color:#4848b5;padding:13px 7px}
+.primary,.secondary,.danger{width:100%;border:0;border-radius:10px;padding:14px 16px;font-size:15px;font-weight:800;cursor:pointer;margin-top:9px;transition:.2s}
+.primary{background:var(--blue);color:white}.primary:hover{background:#4444ad}
+.primary:disabled{opacity:.55;cursor:not-allowed}
+.secondary{background:#edf0ff;color:#4546aa}.danger{background:#fff0f0;color:#bd3434}
+.status{background:#f5f6fb;border-radius:12px;padding:15px;min-height:108px;color:#4d556b;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.progress{height:9px;background:#e7e9f2;border-radius:20px;overflow:hidden;margin:14px 0 20px}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,#6666d8,#20a36a);transition:width .25s}
+.tool-list{list-style:none;display:grid;gap:12px;color:#596178;font-size:13px}
+.tool-list li:before{content:"✓";color:var(--green);font-weight:900;margin-right:9px}
+.small-note{font-size:12px;color:var(--muted);margin-top:15px;line-height:1.6}
+section.content{padding:62px 0}
+.section-title{text-align:center;margin-bottom:28px}
+.section-title h2{font-size:29px;margin-bottom:7px}
+.section-title p{color:var(--muted);font-size:14px}
+.features{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.feature{background:white;border:1px solid var(--line);border-radius:15px;padding:22px}
+.feature .symbol{font-size:27px;margin-bottom:12px}
+.feature h3{font-size:15px;margin-bottom:5px}
+.feature p{font-size:13px;color:var(--muted)}
+.about{max-width:760px;text-align:center;margin:auto;color:var(--muted);font-size:14px}
+.history-list{font-size:13px;color:#525a70;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{background:var(--navy);color:#d6d8e8;text-align:center;padding:22px 15px;font-size:13px}
+footer strong{color:white}
+@media(max-width:850px){.converter{grid-template-columns:1fr}.features{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.nav{padding:12px 16px}.menu{display:block}nav{display:none;position:absolute;top:68px;left:0;right:0;background:var(--navy);padding:18px 22px;flex-direction:column;align-items:flex-start}nav.open{display:flex}.hero{padding:45px 17px 65px}.card{padding:19px}.formats{gap:6px}.format{font-size:12px;padding:12px 4px}.features{grid-template-columns:1fr 1fr}.feature{padding:16px}.section-title h2{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand"><div class="logo">📄</div><div>PDF NOVA<small>SMART PDF CONVERTER</small></div></div>
+    <button class="menu" id="menuBtn" aria-label="Open menu">☰</button>
+    <nav id="navLinks">
+      <a href="#home">Home</a><a href="#convert">Convert PDF</a><a href="#features">Features</a><a href="#history">History</a><a href="#about">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="eyebrow">Simple • Smart • Fast</div>
+  <h1>All Your PDF Tools in One Place</h1>
+  <p>Convert your PDF documents into Word, Excel and PowerPoint with a simple and easy-to-use workspace.</p>
+</section>
+
+<div class="wrap converter-wrap" id="convert">
+  <div class="converter">
+    <section class="card">
+      <div class="step">Step 01</div><h2>Select your PDF file</h2>
+      <div class="drop" id="dropZone" tabindex="0" role="button" aria-label="Choose PDF file">
+        <div class="upload-icon">☁</div>
+        <strong>Drag & Drop your PDF here</strong>
+        <span>or click to browse files from your computer</span>
+        <div><span>PDF files only</span></div>
+      </div>
+      <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden>
+      <div class="file-info" id="fileInfo"></div>
+
+      <div style="margin-top:25px"><div class="step">Step 02</div><h2>Choose output format</h2></div>
+      <div class="formats">
+        <button class="format active" data-format="Word"><span class="ico">📝</span>Word</button>
+        <button class="format" data-format="Excel"><span class="ico">📊</span>Excel</button>
+        <button class="format" data-format="PowerPoint"><span class="ico">📽️</span>PowerPoint</button>
+      </div>
+      <button class="primary" id="convertBtn" disabled>🚀 Convert PDF Now</button>
+      <p class="small-note">Note: This browser version extracts selectable text from PDFs. Scanned/image-only PDFs need OCR, which is not included in this version. Keep this page open while conversion runs.</p>
+    </section>
+
+    <aside class="card">
+      <div class="step">Live update</div><h2>Converter Status</h2>
+      <div class="status" id="statusBox" aria-live="polite">Choose a PDF file to begin.</div>
+      <div class="progress"><div id="progressBar"></div></div>
+      <h2>Included Tools</h2>
+      <ul class="tool-list">
+        <li>PDF text extraction</li><li>Word document export</li><li>Excel spreadsheet export</li><li>PowerPoint presentation export</li><li>Drag and drop upload</li><li>Conversion history</li>
+      </ul>
+      <button class="secondary" id="historyBtn">🕘 View Conversion History</button>
+      <button class="danger" id="clearBtn">Clear History</button>
+      <div class="small-note" id="historyOutput"></div>
+    </aside>
+  </div>
+</div>
+
+<section class="content" id="features">
+  <div class="wrap">
+    <div class="section-title"><h2>Why Choose PDF NOVA?</h2><p>Useful tools for your everyday document conversion.</p></div>
+    <div class="features">
+      <article class="feature"><div class="symbol">⚡</div><h3>Fast Conversion</h3><p>Extract and convert text from supported PDF documents.</p></article>
+      <article class="feature"><div class="symbol">🔒</div><h3>Private Processing</h3><p>Your selected PDF is processed in your browser, not uploaded to a server by this page.</p></article>
+      <article class="feature"><div class="symbol">📁</div><h3>Multiple Formats</h3><p>Export your extracted PDF text to Word, Excel or PowerPoint.</p></article>
+      <article class="feature"><div class="symbol">⬇️</div><h3>Easy Download</h3><p>Download the generated document directly to your device.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="content" id="history" style="padding-top:10px">
+  <div class="wrap">
+    <div class="section-title"><h2>Conversion History</h2><p>Your recent conversions are saved in this browser.</p></div>
+    <div class="card"><div class="history-list" id="historyPage">No conversion history yet.</div></div>
+  </div>
+</section>
+
+<section class="content" id="about" style="padding-top:10px">
+  <div class="wrap">
+    <div class="section-title"><h2>About PDF NOVA</h2></div>
+    <p class="about">PDF NOVA Converter is a document conversion project designed to make PDF text extraction and export simple. Select a PDF, choose an output format, and download your converted file.</p>
+  </div>
+</section>
+</main>
+
+<footer><strong>Made by me NISHA KORI</strong> &nbsp;|&nbsp; PDF NOVA Converter</footer>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+let pdfFile=null, selectedFormat="Word";
+const $=id=>document.getElementById(id);
+const dropZone=$("dropZone"),pdfInput=$("pdfInput"),convertBtn=$("convertBtn");
+function status(message){$("statusBox").textContent=message}
+function progress(value){$("progressBar").style.width=Math.max(0,Math.min(100,value))+"%"}
+function cleanText(value){return String(value||"").replace(/\u00a0/g," ").replace(/[ \t]+/g," ").trim()}
+function safeName(name){return (name||"converted").replace(/[<>:"/\\|?*]+/g,"_").replace(/^\.+|\.+$/g,"")||"converted"}
+function downloadBlob(blob,name){
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function loadPdf(file){
+  if(!file)return;
+  if(!/\.pdf$/i.test(file.name)&&file.type!=="application/pdf"){status("Please select a valid PDF file.");return}
+  if(file.size===0){status("This PDF file is empty.");return}
+  pdfFile=file; $("fileInfo").style.display="block";
+  $("fileInfo").textContent="📄 "+file.name+"  •  "+(file.size/1024/1024).toFixed(2)+" MB";
+  convertBtn.disabled=false;progress(0);status("PDF selected successfully. Choose an output format and click Convert PDF Now.");
+}
+dropZone.addEventListener("click",()=>pdfInput.click());
+dropZone.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pdfInput.click()}});
+pdfInput.addEventListener("change",e=>loadPdf(e.target.files[0]));
+["dragenter","dragover"].forEach(type=>dropZone.addEventListener(type,e=>{e.preventDefault();dropZone.classList.add("drag")}));
+["dragleave","drop"].forEach(type=>dropZone.addEventListener(type,e=>{e.preventDefault();dropZone.classList.remove("drag")}));
+dropZone.addEventListener("drop",e=>loadPdf(e.dataTransfer.files[0]));
+document.querySelectorAll(".format").forEach(btn=>btn.addEventListener("click",()=>{
+  document.querySelectorAll(".format").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");selectedFormat=btn.dataset.format;
+  status(selectedFormat+" selected. Choose a PDF and click Convert.");
+}));
+async function extractPdf(file){
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const pages=[];
+  for(let n=1;n<=pdf.numPages;n++){
+    status("Reading PDF page "+n+" of "+pdf.numPages+"...");
+    progress((n/pdf.numPages)*75);
+    const page=await pdf.getPage(n),content=await page.getTextContent();
+    let lastY=null,line="",lines=[];
+    for(const item of content.items){
+      if(!item.str)continue;
+      const y=Math.round(item.transform[5]);
+      if(lastY!==null&&Math.abs(y-lastY)>3){if(cleanText(line))lines.push(cleanText(line));line=""}
+      line+=(line?" ":"")+item.str;lastY=y;
+    }
+    if(cleanText(line))lines.push(cleanText(line));
+    pages.push({number:n,title:lines[0]||"Page "+n,lines});
+  }
+  if(!pages.some(p=>p.lines.length))throw new Error("No selectable text found. This may be a scanned PDF; OCR is not enabled.");
+  return {fileName:file.name,pages};
+}
+async function toWord(data){
+  if(!window.docx)throw new Error("Word library did not load. Check your internet connection and reload this page.");
+  const {Document,Packer,Paragraph,TextRun,HeadingLevel,AlignmentType}=window.docx;
+  const children=[
+    new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({text:"PDF NOVA Converter",bold:true,size:36,color:"5656C9"})]}),
+    new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({text:"Converted from "+data.fileName,size:20,color:"666666"})]}),
+    new Paragraph({text:""})
+  ];
+  data.pages.forEach(page=>{
+    children.push(new Paragraph({heading:HeadingLevel.HEADING_1,children:[new TextRun({text:"Page "+page.number+" — "+page.title,bold:true,color:"171B36"})]}));
+    page.lines.slice(1).forEach(line=>children.push(new Paragraph({spacing:{after:120},children:[new TextRun({text:line,size:21})]})));
+    children.push(new Paragraph({text:""}));
+  });
+  children.push(new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({text:"Made by me NISHA | PDF NOVA Converter",bold:true,color:"16834A"})]}));
+  const blob=await Packer.toBlob(new Document({sections:[{children}]}));
+  downloadBlob(blob,safeName(data.fileName.replace(/\.pdf$/i,""))+"_converted.docx");
+}
+function toExcel(data){
+  if(!window.XLSX)throw new Error("Excel library did not load. Check your internet connection and reload this page.");
+  const rows=[["Page","Line Number","Extracted Text"]];
+  data.pages.forEach(p=>p.lines.forEach((line,i)=>rows.push([p.number,i+1,line])));
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:10},{wch:14},{wch:100}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"PDF Content");
+  const bytes=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  downloadBlob(new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),safeName(data.fileName.replace(/\.pdf$/i,""))+"_converted.xlsx");
+}
+async function toPowerPoint(data){
+  if(!window.PptxGenJS)throw new Error("PowerPoint library did not load. Check your internet connection and reload this page.");
+  const pptx=new PptxGenJS();pptx.layout="LAYOUT_WIDE";
+  let cover=pptx.addSlide();cover.background={color:"171B36"};
+  cover.addText("PDF NOVA Converter",{x:.7,y:2,w:12,h:.8,fontSize:32,bold:true,color:"FFFFFF"});
+  cover.addText("Converted from "+data.fileName,{x:.7,y:3,w:12,h:.5,fontSize:16,color:"D2D5E8"});
+  cover.addText("Made by me NISHA",{x:.7,y:6.5,w:12,h:.3,fontSize:12,color:"D2D5E8"});
+  data.pages.forEach(page=>{
+    const slide=pptx.addSlide();
+    slide.addText("Page "+page.number+" — "+page.title,{x:.45,y:.25,w:12.2,h:.65,fontSize:20,bold:true,color:"5656C9"});
+    const body=page.lines.slice(1).join("\n")||"No additional selectable text on this page.";
+    slide.addText(body,{x:.55,y:1.1,w:12.1,h:5.8,fontSize:12,color:"20243B",valign:"top",breakLine:false,fit:"shrink"});
+  });
+  const blob=await pptx.write({outputType:"blob"});
+  downloadBlob(blob,safeName(data.fileName.replace(/\.pdf$/i,""))+"_converted.pptx");
+}
+function getHistory(){try{return JSON.parse(localStorage.getItem("pdfNovaHistory")||"[]")}catch(e){return []}}
+function showHistory(){
+  const list=getHistory();
+  const output=list.length?list.map((x,i)=>(i+1)+". "+x.date+" — "+x.format+" — "+x.source+" ("+x.pages+" pages)").join("\n"):"No conversion history yet.";
+  $("historyOutput").textContent=output;$("historyPage").textContent=output;
+}
+function saveHistory(item){const list=getHistory();list.unshift(item);localStorage.setItem("pdfNovaHistory",JSON.stringify(list.slice(0,100)));showHistory()}
+$("historyBtn").addEventListener("click",()=>{showHistory();status(getHistory().length?"Conversion history is shown below and on the History section.":"No conversion history yet.");$("history").scrollIntoView({behavior:"smooth"})});
+$("clearBtn").addEventListener("click",()=>{if(confirm("Clear all PDF NOVA conversion history from this browser?")){localStorage.removeItem("pdfNovaHistory");showHistory();status("Conversion history cleared.")}});
+convertBtn.addEventListener("click",async()=>{
+  if(!pdfFile){status("Please select a PDF file first.");return}
+  convertBtn.disabled=true;convertBtn.textContent="⏳ Converting...";
+  try{
+    status("Preparing your "+selectedFormat+" file. Please wait.");progress(3);
+    const data=await extractPdf(pdfFile);progress(85);
+    if(selectedFormat==="Word")await toWord(data);
+    else if(selectedFormat==="Excel")toExcel(data);
+    else await toPowerPoint(data);
+    progress(100);status("✓ "+selectedFormat+" conversion completed. Your download should appear in your browser downloads.");
+    saveHistory({date:new Date().toLocaleString(),source:pdfFile.name,format:selectedFormat,pages:data.pages.length});
+  }catch(err){console.error(err);status("Conversion failed:\n"+err.message+"\n\nCheck your internet connection and use a text-based, non-password-protected PDF.");progress(0)}
+  finally{convertBtn.disabled=!pdfFile;convertBtn.textContent="🚀 Convert PDF Now"}
+});
+$("menuBtn").addEventListener("click",()=>$("navLinks").classList.toggle("open"));
+document.querySelectorAll("#navLinks a").forEach(a=>a.addEventListener("click",()=>$("navLinks").classList.remove("open")));
+showHistory();
+</script>
+</body>
+</html>
